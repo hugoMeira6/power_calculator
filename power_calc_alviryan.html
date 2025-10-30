@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de Nível de Poder — Alviryan</title>
+  <style>
+    :root{
+      --bg:#0b0b0d; --panel:#0f1316; --muted:#9aa3a8; --accent:#c04b4b; --accent2:#6aa6c9; --glass:rgba(255,255,255,0.03);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#060608 0%, #071018 60%);color:#e6eef2}
+    .wrap{max-width:980px;margin:28px auto;padding:24px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));box-shadow:0 10px 40px rgba(0,0,0,0.6);}    
+    header{display:flex;gap:16px;align-items:center}
+    h1{margin:0;font-size:20px;letter-spacing:0.6px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .panel{background:var(--panel);padding:18px;border-radius:10px;border:1px solid var(--glass);}
+
+    label.field{display:block;margin-bottom:8px;font-size:13px;color:var(--muted)}
+    input[type=number]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg,#071018,#041018);color:#eaf6ff}
+    select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg,#071018,#041018);color:#eaf6ff}
+    .small{width:90px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;background:linear-gradient(90deg,var(--accent),#8f3131);color:white;font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+
+    .result{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    .big{font-size:38px;font-weight:800;color:var(--accent2);text-shadow:0 6px 20px rgba(0,0,0,0.6)}
+
+    .tiny{font-size:12px;color:var(--muted);}
+    .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+    .kv:last-child{border-bottom:0}
+
+    .bonus-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .bonus-row{display:flex;gap:8px;align-items:center}
+
+    @media (max-width:880px){.grid{grid-template-columns:1fr;}.small{width:84px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Calculadora de Nível de Poder — Alviryan</h1>
+        <p class="lead">Insira os atributos e o sistema calculará automaticamente o <em>Nível de Poder</em> em tempo real seguindo as regras oficiais.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h3 style="margin-top:0">Atributos</h3>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+            <div>
+              <label class="field">🗡️ Combate</label>
+              <input id="combat" type="number" min="0" max="20" value="10" />
+            </div>
+            <div>
+              <label class="field">💫 Poder</label>
+              <input id="power" type="number" min="0" max="20" value="0" />
+            </div>
+            <div>
+              <label class="field">🎯 Destreza</label>
+              <input id="dex" type="number" min="0" max="20" value="8" />
+            </div>
+            <div>
+              <label class="field">📚 Inteligência</label>
+              <input id="int" type="number" min="0" max="20" value="9" />
+            </div>
+            <div>
+              <label class="field">🛡️ Resistência</label>
+              <input id="res" type="number" min="0" max="20" value="10" />
+            </div>
+            <div>
+              <label class="field">⚖️ Moral</label>
+              <input id="moral" type="number" min="0" max="20" value="7" />
+            </div>
+          </div>
+
+          <hr style="margin:16px 0;border:none;border-top:1px solid var(--glass)">
+
+          <h3 style="margin:6px 0">Presets de Raça</h3>
+          <div class="muted tiny" style="margin-bottom:10px">Escolha a raça para aplicar bônus automáticos. Você ainda pode ajustar manualmente.</div>
+          <select id="raceSelect">
+            <option value="none">-- Sem Preset --</option>
+            <option value="Nifhein">Nifhein (+2 Combate)</option>
+            <option value="Sudak">Sudak (+2 Inteligência)</option>
+            <option value="Skykru">Skykru (+1 Poder, +1 Moral)</option>
+            <option value="Fallkru">Fallkru (+1 Poder, +1 Combate)</option>
+            <option value="Walktrhee">Walktrhee (+1 Poder, +1 Moral)</option>
+            <option value="Klourksin">Klourksin (+1 Destreza, +1 Inteligência)</option>
+            <option value="Flyen">Flyen (+2 Destreza)</option>
+          </select>
+
+          <h3 style="margin:16px 6px 6px 0">Bônus de Raça (atributos)</h3>
+          <div class="muted tiny" style="margin-bottom:10px">Escolha em quais atributos sua raça fornece um bônus e defina o valor. Pode aplicar em múltiplos atributos.</div>
+          <div class="bonus-grid">
+            <div class="bonus-row"><input type="checkbox" id="b_combat" /><label for="b_combat" class="muted">Combate</label><input id="b_combat_val" type="number" class="small" value="0" min="0" max="10" /></div>
+            <div class="bonus-row"><input type="checkbox" id="b_power" /><label for="b_power" class="muted">Poder</label><input id="b_power_val" type="number" class="small" value="0" min="0" max="10" /></div>
+            <div class="bonus-row"><input type="checkbox" id="b_dex" /><label for="b_dex" class="muted">Destreza</label><input id="b_dex_val" type="number" class="small" value="0" min="0" max="10" /></div>
+            <div class="bonus-row"><input type="checkbox" id="b_int" /><label for="b_int" class="muted">Inteligência</label><input id="b_int_val" type="number" class="small" value="0" min="0" max="10" /></div>
+            <div class="bonus-row"><input type="checkbox" id="b_res" /><label for="b_res'" class="muted">Resistência</label><input id="b_res_val" type="number" class="small" value="0" min="0" max="10" /></div>
+            <div class="bonus-row"><input type="checkbox" id="b_moral" /><label for="b_moral'" class="muted">Moral</label><input id="b_moral_val" type="number" class="small" value="0" min="0" max="10" /></div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+            <button id="resetBtn" class="btn" style="background:linear-gradient(90deg,#2b2b2b,#1b1b1b)">Resetar</button>
+            <div class="muted" style="margin-left:8px">Resultados atualizam automaticamente.</div>
+          </div>
+
+          <div class="tiny muted" style="margin-top:12px">Parâmetros do sistema: pesos aplicados, escala e regras de foco físico/mágico conforme o cânone de Alviryan.</div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="panel">
+          <h3 style="margin-top:0">Leitura do Robô Sudak</h3>
+          <div id="reading" class="result">
+            <div class="kv"><div class="muted">Raw score</div><div id="raw">—</div></div>
+            <div class="kv"><div class="muted">Base (raw × scale)</div><div id="base">—</div></div>
+            <div class="kv"><div class="muted">Growth factor</div><div id="growth">—</div></div>
+            <div class="kv"><div class="muted">Nível de Poder</div><div class="big" id="powerLevel">—</div></div>
+            <div class="kv"><div class="muted">Classificação</div><div id="tier">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h3 style="margin-top:0">Parâmetros</h3>
+          <div class="kv"><div class="muted">w_combat</div><div id="w_combat">2.4</div></div>
+          <div class="kv"><div class="muted">w_power</div><div id="w_power">2.4</div></div>
+          <div class="kv"><div class="muted">w_dex</div><div id="w_dex">1.7</div></div>
+          <div class="kv"><div class="muted">w_res</div><div id="w_res">1.8</div></div>
+          <div class="kv"><div class="muted">w_int</div><div id="w_int">0.8</div></div>
+          <div class="kv"><div class="muted">w_moral</div><div id="w_moral">0.6</div></div>
+          <div class="kv"><div class="muted">scale</div><div id="scale">7</div></div>
+
+          <hr style="margin:10px 0;border:none;border-top:1px solid var(--glass)">
+          <h4 style="margin:6px 0">Faixas</h4>
+          <div class="tiny muted">100–499: Comum<br>500–1.499: Notável<br>1.500–2.999: Alto escalão<br>3.000+: Lendário</div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="panel">
+          <h3 style="margin-top:0">Sobre</h3>
+          <div class="muted tiny">Este utilitário aplica as regras definidas pelo sistema de Alviryan: pesos atualizados, dobragem de peso em foco físico/mágico e escala não-linear. Use para calibrar fichas e obter leituras instantâneas.</div>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+
+  <script>
+    // Parâmetros fixos (conforme solicitado)
+    const BASE_WEIGHTS = { combat:2.4, power:2.4, dex:1.7, res:1.8, intel:0.8, moral:0.6 };
+    const SCALE = 7;
+
+    // DOM
+    const inputs = {
+      combat: document.getElementById('combat'),
+      power: document.getElementById('power'),
+      dex: document.getElementById('dex'),
+      int: document.getElementById('int'),
+      res: document.getElementById('res'),
+      moral: document.getElementById('moral')
+    };
+
+    const bonusEls = {
+      cb: document.getElementById('b_combat'), cv: document.getElementById('b_combat_val'),
+      pb: document.getElementById('b_power'), pv: document.getElementById('b_power_val'),
+      db: document.getElementById('b_dex'), dv: document.getElementById('b_dex_val'),
+      ib: document.getElementById('b_int'), iv: document.getElementById('b_int_val'),
+      rb: document.getElementById('b_res'), rv: document.getElementById('b_res_val'),
+      mb: document.getElementById('b_moral'), mv: document.getElementById('b_moral_val')
+    };
+
+    const out = { raw:document.getElementById('raw'), base:document.getElementById('base'), growth:document.getElementById('growth'), powerLevel:document.getElementById('powerLevel'), tier:document.getElementById('tier') };
+    const paramEls = { w_combat:document.getElementById('w_combat'), w_power:document.getElementById('w_power'), w_dex:document.getElementById('w_dex'), w_res:document.getElementById('w_res'), w_int:document.getElementById('w_int'), w_moral:document.getElementById('w_moral'), scale:document.getElementById('scale') };
+
+    const raceSelect = document.getElementById('raceSelect');
+
+    function clamp(n){ n = Math.floor(Number(n)); if(isNaN(n)) return 0; if(n<0) return 0; if(n>20) return 20; return n }
+
+    function readBonuses(){
+      const bonus = { combat:0, power:0, dex:0, intel:0, res:0, moral:0 };
+      if(bonusEls.cb.checked) bonus.combat = clamp(bonusEls.cv.value);
+      if(bonusEls.pb.checked) bonus.power = clamp(bonusEls.pv.value);
+      if(bonusEls.db.checked) bonus.dex = clamp(bonusEls.dv.value);
+      if(bonusEls.ib.checked) bonus.intel = clamp(bonusEls.iv.value);
+      if(bonusEls.rb.checked) bonus.res = clamp(bonusEls.rv.value);
+      if(bonusEls.mb.checked) bonus.moral = clamp(bonusEls.mv.value);
+      return bonus;
+    }
+
+    function applyPreset(p){
+      // clear all
+      Object.values(bonusEls).forEach(el=>{ if(el.type==='checkbox') el.checked=false; if(el.type==='number') el.value=0 });
+      switch(p){
+        case 'Nifhein': document.getElementById('b_combat').checked=true; document.getElementById('b_combat_val').value=2; break;
+        case 'Sudak': document.getElementById('b_int').checked=true; document.getElementById('b_int_val').value=2; break;
+        case 'Skykru': document.getElementById('b_power').checked=true; document.getElementById('b_power_val').value=1; document.getElementById('b_moral').checked=true; document.getElementById('b_moral_val').value=1; break;
+        case 'Fallkru': document.getElementById('b_power').checked=true; document.getElementById('b_power_val').value=1; document.getElementById('b_combat').checked=true; document.getElementById('b_combat_val').value=1; break;
+        case 'Walktrhee': document.getElementById('b_power').checked=true; document.getElementById('b_power_val').value=1; document.getElementById('b_moral').checked=true; document.getElementById('b_moral_val').value=1; break;
+        case 'Klourksin': document.getElementById('b_dex').checked=true; document.getElementById('b_dex_val').value=1; document.getElementById('b_int').checked=true; document.getElementById('b_int_val').value=1; break;
+        case 'Flyen': document.getElementById('b_dex').checked=true; document.getElementById('b_dex_val').value=2; break;
+        default: break;
+      }
+    }
+
+    function calculate(){
+      // read attrs + bonuses
+      const bonuses = readBonuses();
+      let combat = clamp(inputs.combat.value) + bonuses.combat;
+      let power = clamp(inputs.power.value) + bonuses.power;
+      let dex = clamp(inputs.dex.value) + bonuses.dex;
+      let intel = clamp(inputs.int.value) + bonuses.intel;
+      let res = clamp(inputs.res.value) + bonuses.res;
+      let moral = clamp(inputs.moral.value) + bonuses.moral;
+
+      // start weights
+      let w = Object.assign({}, BASE_WEIGHTS);
+
+      // Focus rules
+      if(power === 0 && combat > 0){
+        w.combat = w.combat * 2.0; // ficha física
+      } else if(combat === 0 && power > 0){
+        w.power = w.power * 2.0; // ficha mágica
+      }
+
+      // compute raw
+      let raw = combat * w.combat + power * w.power + dex * w.dex + res * w.res + intel * w.intel + moral * w.moral;
+
+      // base and growth
+      let base = raw * SCALE;
+      let growth = 1 + (raw / 100);
+      let powerLevel = Math.floor(base * growth);
+
+      // output
+      out.raw.textContent = raw.toFixed(3);
+      out.base.textContent = base.toFixed(3);
+      out.growth.textContent = growth.toFixed(3);
+      out.powerLevel.textContent = powerLevel.toLocaleString();
+
+      // tier
+      let tier = 'Comum';
+      if(powerLevel >= 3000) tier = 'Lendário';
+      else if(powerLevel >= 1500) tier = 'Alto escalão';
+      else if(powerLevel >= 500) tier = 'Notável';
+      else tier = 'Comum';
+      out.tier.textContent = `${tier} (${powerLevel})`;
+
+      // show current weights
+      paramEls.w_combat.textContent = w.combat.toFixed(2);
+      paramEls.w_power.textContent = w.power.toFixed(2);
+      paramEls.w_dex.textContent = w.dex.toFixed(2);
+      paramEls.w_res.textContent = w.res.toFixed(2);
+      paramEls.w_int.textContent = w.intel.toFixed(2);
+      paramEls.w_moral.textContent = w.moral.toFixed(2);
+      paramEls.scale.textContent = SCALE;
+
+      return { raw, base, growth, powerLevel };
+    }
+
+    // reset
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      inputs.combat.value=10; inputs.power.value=0; inputs.dex.value=8; inputs.int.value=9; inputs.res.value=10; inputs.moral.value=7;
+      Object.values(bonusEls).forEach(el=>{ if(el.type==='checkbox') el.checked=false; if(el.type==='number') el.value=0 });
+      raceSelect.value='none';
+      calculate();
+    });
+
+    // race select
+    raceSelect.addEventListener('change',(e)=>{ applyPreset(e.target.value); calculate(); });
+
+    // live recalculation on change
+    [...Object.values(inputs), ...Object.values(bonusEls)].forEach(i=>i.addEventListener('input', ()=>{ calculate(); }));
+
+    // initial
+    calculate();
+  </script>
+</body>
+</html>
